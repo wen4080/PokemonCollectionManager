@@ -11,8 +11,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # 背卡圖片索引與上一版完整預覽快取會一併參與每次發佈，避免完整圖層退化。
 
@@ -21,13 +19,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-publish:
+  build:
     runs-on: windows-latest
+    permissions:
+      contents: read
+      pages: read
     env:
       PYTHONUTF8: "1"
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: 取得專案
         uses: actions/checkout@v4
@@ -120,7 +118,16 @@ jobs:
         with:
           path: dist/site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: 發佈 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
